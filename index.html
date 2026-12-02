@@ -98,6 +98,18 @@ textarea{flex:1;border:0;background:transparent;color:var(--ink);font:inherit;fo
 #mic.on{background:var(--red);color:#fff;animation:p 1.2s infinite}
 @keyframes p{50%{box-shadow:0 0 0 8px rgba(200,16,46,.2)}}
 .foot{max-width:860px;margin:8px auto 0;font-size:12px;color:var(--mute);text-align:center;line-height:1.6}
+.vbtn{border:1px solid #ffffff55;background:transparent;color:#fff;border-radius:10px;width:42px;min-height:40px;display:grid;place-items:center}
+.vbtn svg{width:20px;height:20px}
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(5,15,35,.45);display:flex;align-items:flex-end;justify-content:center}
+.sheet .pan{background:var(--card);width:min(560px,100%);max-height:80vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
+.sheet h3{margin:0 0 4px;font-size:18px}
+.sheet p{margin:0 0 12px;font-size:14px;color:var(--mute)}
+.vopt{display:flex;align-items:center;gap:10px;width:100%;text-align:start;border:1px solid var(--line);background:transparent;border-radius:12px;padding:10px 12px;margin:6px 0;min-height:52px}
+.vopt.sel{border-color:var(--navy2);background:var(--soft)}
+.vopt span{flex:1;font-size:15px;line-height:1.4}
+.vopt small{display:block;color:var(--mute);font-size:12px}
+.vopt em{font-style:normal;font-size:13px;color:var(--navy2)}
+.sheet .close{margin-top:10px;width:100%;border:0;background:var(--navy2);color:#fff;border-radius:12px;min-height:48px;font-weight:600}
 .toast{position:fixed;bottom:130px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
 .toast.show{opacity:1}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -108,6 +120,7 @@ textarea{flex:1;border:0;background:transparent;color:var(--ink);font:inherit;fo
  <div class="in">
   <img src="icon-192.png" alt="">
   <div class="t"><h1>مساعد الضمان الصحي</h1><p>القانون رقم 22 لسنة 2020 <span class="badge">نسخة تجريبية</span></p></div>
+  <button class="vbtn" id="vbtn" type="button" aria-label="اختيار صوت القارئ" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5 6 9H3v6h3l5 4zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg></button>
   <button class="newchat" id="newchat" type="button" aria-label="محادثة جديدة" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span class="lbl">محادثة جديدة</span></button>
  </div>
 </header>
@@ -140,6 +153,7 @@ textarea{flex:1;border:0;background:transparent;color:var(--ink);font:inherit;fo
  <p class="foot" id="foot">الإجابات استرشادية، والقرار النهائي لهيأة الضمان الصحي. لا تكتب بياناتك الشخصية كالاسم الثلاثي أو رقم البطاقة الموحدة.</p>
 </div>
 <div class="toast" id="toast"></div>
+<div class="sheet" id="sheet" hidden><div class="pan"><h3>صوت القارئ</h3><p>اختر الصوت الأوضح في نطق العربية. الأصوات المتاحة تختلف حسب الجهاز والمتصفح.</p><div id="vlist"></div><p id="vtip"></p><button class="close" type="button" id="vclose">تم</button></div></div>
 
 <script src="faq.js"></script>
 <script>
@@ -192,17 +206,32 @@ function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');set
 const PLAYI=svg('<path d="M11 5 6 9H3v6h3l5 4zM16 9a4 4 0 0 1 0 6"/>'),STOPI=svg('<rect x="6" y="6" width="12" height="12" rx="2"/>');
 function setPlay(b){b.classList.remove('on');b.innerHTML=PLAYI+'استمع'}
 function setStop(b){b.classList.add('on');b.innerHTML=STOPI+'إيقاف'}
-let curBtn=null;
+let curBtn=null,voice=null;
+const vs=()=>speechSynthesis.getVoices().filter(v=>/^ar/i.test(v.lang));
+const score=v=>(/natural|online|neural|premium|enhanced/i.test(v.name)?40:0)+(/google/i.test(v.name)?20:0)+(/maged|majed|hamed|naayf|zariyah|hoda|tarik|laila|shakir/i.test(v.name)?15:0)+(/ar-SA/i.test(v.lang)?5:0)+(v.localService?0:3);
+function pickVoice(){const l=vs();if(!l.length){voice=null;return}let saved=null;try{saved=localStorage.getItem('voice')}catch(e){}
+ voice=l.find(v=>v.name===saved)||l.slice().sort((a,b)=>score(b)-score(a))[0];$('vbtn').hidden=false}
+function renderVoices(){const l=vs().sort((a,b)=>score(b)-score(a));const box=$('vlist');box.innerHTML='';
+ if(!l.length){box.textContent='لا توجد أصوات عربية مثبتة على هذا الجهاز.';}
+ l.forEach(v=>{const b=document.createElement('button');b.type='button';b.className='vopt'+(voice&&v.name===voice.name?' sel':'');
+  const sp=document.createElement('span');sp.textContent=v.name;const sm=document.createElement('small');sm.textContent=v.lang+(v.localService?'':' · يحتاج إنترنت');sp.appendChild(sm);
+  const em=document.createElement('em');em.textContent='تجربة ▶';b.append(sp,em);
+  b.onclick=()=>{voice=v;try{localStorage.setItem('voice',v.name)}catch(e){};renderVoices();speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('مرحباً بك في مساعد الضمان الصحي. يمكنك أن تسألني عن إضافة أفراد الأسرة.');u.lang=v.lang;u.voice=v;u.rate=.95;speechSynthesis.speak(u)};
+  box.appendChild(b)});
+ const ua=navigator.userAgent;$('vtip').textContent=/android/i.test(ua)?'لصوت أوضح على أندرويد: من إعدادات الهاتف اختر "تحويل النص إلى كلام"، ثم محرك Google، ونزّل صوت اللغة العربية بجودة عالية.':/iphone|ipad/i.test(ua)?'لصوت أوضح على آيفون: من الإعدادات ← تسهيلات الاستخدام ← المحتوى المنطوق ← الأصوات ← العربية، ونزّل صوت "مجد" بجودة محسّنة.':/edg\//i.test(ua)?'متصفح Edge يوفر أصواتاً عربية طبيعية عالية الجودة (Online Natural).':'لأفضل نطق على الكمبيوتر جرّب متصفح Microsoft Edge، فهو يوفر أصواتاً عربية طبيعية.'}
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+$('vbtn').onclick=()=>{renderVoices();$('sheet').hidden=false};
+$('vclose').onclick=()=>{speechSynthesis.cancel();$('sheet').hidden=true};
+$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet'){speechSynthesis.cancel();$('sheet').hidden=true}});
 function stopSpeak(){if('speechSynthesis' in window)speechSynthesis.cancel();if(curBtn)setPlay(curBtn);curBtn=null}
 function toggleSpeak(text,b){
  if(curBtn===b){stopSpeak();return}
  stopSpeak();
- const u=new SpeechSynthesisUtterance(text);u.lang='ar';const v=speechSynthesis.getVoices().find(v=>/^ar/i.test(v.lang));if(v)u.voice=v;u.rate=.95;
+ const u=new SpeechSynthesisUtterance(text);u.lang=voice?voice.lang:'ar';if(voice)u.voice=voice;u.rate=.95;
  u.onend=u.onerror=()=>{if(curBtn===b){setPlay(b);curBtn=null}};
  curBtn=b;setStop(b);speechSynthesis.speak(u);
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSpeak()});
-if('speechSynthesis' in window)speechSynthesis.getVoices();
 
 // البحث المحلي
 const norm=s=>s.replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/چ/g,'ج').replace(/گ/g,'ك').toLowerCase();
