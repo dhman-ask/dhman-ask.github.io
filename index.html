@@ -75,9 +75,19 @@ q.addEventListener('input',()=>{q.style.height='auto';q.style.height=q.scrollHei
 f.addEventListener('submit',e=>{e.preventDefault();const t=q.value.trim();if(t){q.value='';q.style.height='auto';ask(t)}});
 function add(cls,text){const em=log.querySelector('.empty');if(em)em.remove();const d=document.createElement('div');d.className='msg '+cls;const p=document.createElement('div');p.textContent=text;d.appendChild(p);log.appendChild(d);d.scrollIntoView({behavior:'smooth',block:'end'});return {d,p}}
 function botMsg(text,tag,el){const o=el||add('bot','');o.p.textContent=text;if(tag){const t=document.createElement('span');t.className='tag';t.textContent=tag;o.d.appendChild(t)}
- if('speechSynthesis' in window){const r=document.createElement('div');r.className='row';const b=document.createElement('button');b.type='button';b.textContent='🔊 اسمع الجواب';b.onclick=()=>speak(text);r.appendChild(b);o.d.appendChild(r)}
+ if('speechSynthesis' in window){const r=document.createElement('div');r.className='row';const b=document.createElement('button');b.type='button';b.textContent=PLAY;b.onclick=()=>toggleSpeak(text,b);r.appendChild(b);o.d.appendChild(r)}
  o.d.scrollIntoView({behavior:'smooth',block:'end'})}
-function speak(text){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ar';const v=speechSynthesis.getVoices().find(v=>/^ar/i.test(v.lang));if(v)u.voice=v;u.rate=.95;speechSynthesis.speak(u)}
+const PLAY='🔊 اسمع الجواب',STOP='⏹ وكّف الصوت';let curBtn=null;
+function resetBtn(){if(curBtn)curBtn.textContent=PLAY;curBtn=null}
+function stopSpeak(){speechSynthesis.cancel();resetBtn()}
+function toggleSpeak(text,b){
+ if(curBtn===b){stopSpeak();return}
+ stopSpeak();
+ const u=new SpeechSynthesisUtterance(text);u.lang='ar';const v=speechSynthesis.getVoices().find(v=>/^ar/i.test(v.lang));if(v)u.voice=v;u.rate=.95;
+ u.onend=u.onerror=()=>{if(curBtn===b)resetBtn()};
+ curBtn=b;b.textContent=STOP;speechSynthesis.speak(u);
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSpeak()});
 const norm=s=>s.replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/چ/g,'ج').replace(/گ/g,'ك').toLowerCase();
 function local(text){const t=norm(text);let best=null,bs=0;for(const x of FAQ){let s=0;for(const k of x.k)if(t.includes(norm(k)))s+=k.length>3?2:1;if(s>bs){bs=s;best=x}}return bs>=2?best:null}
 async function ask(text){
