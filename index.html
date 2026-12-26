@@ -119,17 +119,17 @@ main{padding:0 max(4vw,16px) 190px}
 
 /* ── شريط الإدخال ────────────────────────────── */
 .bar{position:fixed;inset-inline:0;bottom:0;z-index:20;padding:18px max(4vw,16px) calc(11px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--paper) 72%,transparent)}
-.box{display:flex;align-items:flex-end;gap:7px;padding:7px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-xl);box-shadow:var(--lift-2)}
+.box{display:flex;align-items:flex-end;gap:5px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-xl);box-shadow:var(--lift-2)}
 textarea{flex:1;border:0;background:none;color:var(--ink);font:inherit;font-size:17px;resize:none;padding:11px 10px;max-height:132px;outline:none}
 textarea::placeholder{color:var(--mute)}
-.btn{flex:none;width:46px;height:46px;border-radius:15px;display:grid;place-items:center;transition:transform .12s,opacity .15s}
+.btn{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;transition:transform .12s,opacity .15s}
 .btn:active{transform:scale(.94)}
-.btn svg{width:22px;height:22px}
+.btn svg{width:21px;height:21px}
 #send{background:var(--teal);color:#fff}
 #send:disabled{opacity:.35}
 #mic{background:var(--teal-soft);color:var(--teal2)}
 #mic.on{background:var(--red);color:#fff;animation:pulse 1.3s infinite}
-#callmini{background:var(--teal-soft);color:var(--teal2)}
+#callmini{background:transparent;border:1px solid var(--line);color:var(--teal2)}
 @keyframes pulse{50%{box-shadow:0 0 0 9px rgba(200,16,46,.18)}}
 .foot{margin:11px auto 0;max-width:62ch;font-size:12px;color:var(--mute);text-align:center;line-height:1.7}
 
@@ -403,7 +403,9 @@ if(SR){
 
 /* ── المكالمة الصوتية ─────────────────────── */
 const CALL_OK=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
-const MAX_MS=20000, HUSH_MS=1500, LEVEL=0.012;
+const MAX_MS=20000, HUSH_MS=1000, LEVEL=0.012;
+// معدل بت منخفض يكفي للكلام ويجعل الرفع أسرع بكثير على شبكات الهاتف
+const BITRATE=24000;
 let callOn=false,stream=null,recr=null,chunks=[],actx=null,anl=null,raf=0,hushAt=0,spokeAt=0,startAt=0,sending=false;
 
 function pickMime(){
@@ -422,13 +424,13 @@ function b64(buf){
 }
 
 if(CALL_OK){
- $('callbtn').hidden=false;$('callmini').hidden=false;mic.hidden=true;
+ $('callbtn').hidden=false;$('callmini').hidden=false;
  $('callbtn').onclick=startCall;
  $('callmini').onclick=startCall;
  $('callend').onclick=endCall;
  $('orb').onclick=()=>{if(recr&&recr.state==='recording')stopRec()};
 }else{
- $('callbtn').hidden=true;
+ $('callbtn').hidden=true;$('callmini').hidden=true;
  if(!SR)$('foot').textContent='للتحدث بالصوت استخدم زر المايك في لوحة مفاتيح هاتفك. '+$('foot').textContent;
 }
 
@@ -458,7 +460,8 @@ function listen(){
  if(!callOn||!stream)return;
  chunks=[];sending=false;
  const mt=pickMime();
- try{recr=mt?new MediaRecorder(stream,{mimeType:mt}):new MediaRecorder(stream)}catch(e){orbState('','تعذّر تشغيل التسجيل');return}
+ const opt=mt?{mimeType:mt,audioBitsPerSecond:BITRATE}:{audioBitsPerSecond:BITRATE};
+ try{recr=new MediaRecorder(stream,opt)}catch(e){try{recr=new MediaRecorder(stream)}catch(e2){orbState('','تعذّر تشغيل التسجيل');return}}
  recr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
  recr.onstop=()=>{cancelAnimationFrame(raf);handleRec()};
  startAt=Date.now();spokeAt=0;hushAt=0;
@@ -515,7 +518,7 @@ function speakThen(text){
  if(!('speechSynthesis' in window)){setTimeout(()=>{if(callOn)listen()},1200);return}
  speechSynthesis.cancel();
  const u=new SpeechSynthesisUtterance(text);
- u.lang=voice?voice.lang:'ar';if(voice)u.voice=voice;u.rate=.95;
+ u.lang=voice?voice.lang:'ar';if(voice)u.voice=voice;u.rate=1;
  let done=false;
  const next=()=>{if(done)return;done=true;if(callOn)setTimeout(()=>{if(callOn)listen()},350)};
  u.onend=next;u.onerror=next;
