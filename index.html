@@ -386,9 +386,52 @@ function local(text){
  return bs>=2?best:null;
 }
 
+/* ── التحية والشكر (رد فوري بلا إنترنت) ──── */
+const FILL=new Set(['ورحمه','وبركاته','الله','عليكم','استاذ','اخي','اخوي','اختي','عزيزي','حبيبي','دكتور','جزيلا','جدا','كلش','هواي','وسهلا','والله','بيك','بيج','عمي','الك','لكم']);
+const SOC={
+ bye:{rx:/(مع السلامه|بالسلامه|في امان الله|استودعك الله|الى اللقاء|تصبح على خير|الله وياك|باي|bye|goodbye)/g,a:[
+  ['في أمان الله، ترجع بخير. أي وقت تحتاج معلومة عن الضمان الصحي آني هنا.','في أمان الله، ترجع بخير.'],
+  ['مع السلامة، دمت بخير. بخدمتك أي وقت.','مع السلامة، دمت بخير.'],
+  ['الله وياك، بخدمتك أي وقت تحتاجني.','الله وياك، بخدمتك أي وقت.'],
+  ['الله يحفظك، مع السلامة. إذا احتجت أي معلومة عن الضمان الصحي ارجعلي.','الله يحفظك، مع السلامة.'],
+  ['دير بالك على نفسك، في أمان الله. بخدمتك بأي وقت.','دير بالك على نفسك، في أمان الله.'],
+  ['تشرفنا بيك، مع السلامة. دمت بصحة وعافية.','تشرفنا بيك، مع السلامة.']]},
+ thx:{rx:/(شكرا|شكران|شكر لك|مشكور|ممنون|متشكر|تسلم|تسلمون|عاشت ايدك|عاشت ايدج|عاشت|تعبتك|تعبناك|يعطيك العافيه|بارك الله فيك|جزاك الله|احسنت|ابدعت|ممتاز|thanks|thank you|thx)/g,a:[
+  ['العفو، بخدمتك دائماً. إذا عندك سؤال ثاني عن الضمان الصحي آني حاضر.','العفو، بخدمتك. أي سؤال ثاني؟'],
+  ['الله يعافيك، ما بيها تعب — هذا واجبنا. تفضل بأي سؤال ثاني.','الله يعافيك، ما بيها تعب. تفضل بسؤالك الثاني.'],
+  ['عاشت ايدك، العفو. أي وقت تحتاج معلومة عن الضمان الصحي اسألني.','عاشت ايدك، العفو. أي وقت تحتاجني اسألني.'],
+  ['تسلم، هذا واجبي. بخدمتك بأي سؤال ثاني عن الضمان الصحي.','تسلم، هذا واجبي. بخدمتك.']]},
+ how:{rx:/(شلونك|شلونج|شلونكم|كيف حالك|كيفك|شخبارك|اخبارك|how are you)/g,a:[
+  ['الحمد لله بخير، تسلم على سؤالك. آني مساعد الضمان الصحي وجاهز لأي سؤال عن الاشتراك والشمول والإعفاءات. تفضل.','الحمد لله بخير، تسلم. تفضل بسؤالك عن الضمان الصحي.'],
+  ['بخير والحمد لله، الله يسلمك. شنو تحب تعرف عن الضمان الصحي؟','بخير والحمد لله. شنو تحب تعرف عن الضمان الصحي؟']]},
+ hi:{rx:/(السلام عليكم|سلام عليكم|عليكم السلام|السلام|سلام|هلا والله|هلا بيك|هلا|هلو|هالو|مرحبتين|مرحبا|اهلا وسهلا|اهلا|صباح الخير|صباح النور|مساء الخير|مساء النور|حياك الله|تحياتي|تحيه|salam|hi|hello|hey)/g,a:[
+  ['وعليكم السلام ورحمة الله وبركاته، هلا بيك. آني مساعد الضمان الصحي، أجاوبك عن الاشتراك والإضافة على رب الأسرة والإعفاءات وأسعار العمليات. شنو سؤالك؟','وعليكم السلام ورحمة الله، هلا بيك. آني مساعد الضمان الصحي، اسألني عن أي شي يخص الضمان.'],
+  ['وعليكم السلام ورحمة الله، أهلاً وسهلاً بيك. هنا تكدر تسأل عن أي شي يخص الضمان الصحي: القسط، شمول العائلة، الإعفاءات، أو سعر عملية. تفضل.','وعليكم السلام، أهلاً بيك. اسألني عن القسط أو الشمول أو أسعار العمليات.'],
+  ['وعليكم السلام ورحمة الله وبركاته، حيّاك الله. آني المساعد الذكي للضمان الصحي، أوضّحلك حقوقك ونسب الدفع وشروط الإضافة على رب الأسرة. بخدمتك.','وعليكم السلام، حيّاك الله. آني المساعد الذكي للضمان الصحي، تفضل بسؤالك.'],
+  ['وعليكم السلام، هلا والله. آني هنا أجاوبك على أسئلة قانون الضمان الصحي وتعليمات الهيأة — الاشتراك، الشمول، الإعفاء، والعمليات. شنو تحب تعرف؟','وعليكم السلام، هلا والله. شنو تحب تعرف عن الضمان الصحي؟']]}
+};
+const lastSoc={};
+function pickSoc(k){
+ const a=SOC[k].a;let i=Math.floor(Math.random()*a.length);
+ if(a.length>1&&i===lastSoc[k])i=(i+1)%a.length;
+ lastSoc[k]=i;return{k:k,t:a[i][0],v:a[i][1]};
+}
+function social(text){
+ const t=norm(text).replace(/[^\u0621-\u064Aa-z\s]/g,' ');
+ for(const k of ['bye','thx','how','hi']){
+  const cut=t.replace(SOC[k].rx,' ');
+  if(cut===t)continue;
+  const rest=cut.split(/\s+/).filter(w=>w.length>2&&!FILL.has(w));
+  if(rest.length===0)return pickSoc(k);
+ }
+ return null;
+}
+
 /* ── السؤال النصي ─────────────────────────── */
 async function ask(text){
  busy=true;upd();startChat();add('me',text);
+ const sc=social(text);
+ if(sc){botMsg(sc.t,'');busy=false;upd();return}
  const o=add('bot','');o.p.innerHTML='<span class="dots"><i></i><i></i><i></i></span>';
  let ans=null,err=null;
  if(navigator.onLine){
@@ -519,7 +562,7 @@ async function handleRec(){
  if(!spokeAt||blob.size<1800){orbState('listen','لم أسمع شيئاً، تفضّل…');setTimeout(()=>{if(callOn)listen()},500);return}
  orbState('think','جارٍ فهم سؤالك…');
  $('callhint').textContent='لحظة من فضلك';
- let said='',ans=null,err=null;
+ let said='',ans=null,err=null,bye=false;
  try{
   const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},
    body:JSON.stringify({audio:b64(await blob.arrayBuffer()),mime:blob.type.split(';')[0],history:hist.slice(-6)})});
@@ -527,26 +570,28 @@ async function handleRec(){
   if(j.answer){ans=j.answer;said=j.said||''}else err=j.error||'failed';
  }catch(e){err='net'}
  if(!callOn)return;
+ if(ans&&said){const sc=social(said);if(sc){ans=sc.v;bye=sc.k==='bye'}}
  if(ans){
   if(said){add('me',said);$('callsaid').textContent='«'+said+'»'}else $('callsaid').textContent='';
   hist.push({r:'u',t:said||'سؤال صوتي'},{r:'a',t:ans});
   botMsg(ans,said?'':'سؤال صوتي');
-  speakThen(ans);
+  speakThen(ans,bye?endCall:null);
  }else{
   const t=errText(err);$('callsaid').textContent='';
   botMsg(t,'',undefined);
   speakThen(t);
  }
 }
-function speakThen(text){
+function speakThen(text,after){
  orbState('talk','الجواب');
  $('callhint').textContent='اسمع الجواب، ثم تابع سؤالك';
- if(!('speechSynthesis' in window)){setTimeout(()=>{if(callOn)listen()},1200);return}
+ const go=()=>{if(!callOn)return;if(after)after();else listen()};
+ if(!('speechSynthesis' in window)){setTimeout(go,1200);return}
  speechSynthesis.cancel();
  const u=new SpeechSynthesisUtterance(text);
  u.lang=voice?voice.lang:'ar';if(voice)u.voice=voice;u.rate=1;
  let done=false;
- const next=()=>{if(done)return;done=true;if(callOn)setTimeout(()=>{if(callOn)listen()},350)};
+ const next=()=>{if(done)return;done=true;if(callOn)setTimeout(go,350)};
  u.onend=next;u.onerror=next;
  speechSynthesis.speak(u);
  setTimeout(()=>{if(!done&&!speechSynthesis.speaking)next()},1500);
