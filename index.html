@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0a2342">
+<meta name="theme-color" content="#04628f">
 <title>مساعد الضمان الصحي</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png?v=3">
+<link rel="apple-touch-icon" href="icon-192.png?v=3">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="مساعد الضمان">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,10 +15,10 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Readex+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
- --navy:#0a2342; --navy2:#123a6b; --navy3:#2b5ba6;
- --teal:#0f6e62; --teal2:#0b5249; --teal-soft:#e6f1ef; --call:#0a2342;
+ --navy:#04628f; --navy2:#0a7cb0; --navy3:#00b4fc;
+ --teal:#148848; --teal2:#0e6b38; --teal-soft:#e4f6ea; --call:#04628f;
  --red:#c8102e;
- --paper:#eef1f6; --card:#fff; --ink:#0d1b2a; --mute:#5d6b82; --line:#dde3ec;
+ --paper:#eef4f9; --card:#fff; --ink:#0c1d28; --mute:#56707f; --line:#d8e4ee;
  --r-sm:10px; --r:14px; --r-lg:20px; --r-xl:26px;
  --lift:0 1px 1px rgba(10,35,66,.04),0 2px 6px rgba(10,35,66,.05);
  --lift-2:0 2px 4px rgba(10,35,66,.05),0 12px 28px rgba(10,35,66,.09);
@@ -26,8 +26,8 @@
  --txt:"IBM Plex Sans Arabic",Tahoma,sans-serif;
 }
 @media(prefers-color-scheme:dark){:root{
- --paper:#0a1120; --card:#101b2e; --ink:#e8eef8; --mute:#93a2bd; --line:#1f2d45;
- --navy:#081a33; --navy3:#7ea6e8; --teal:#2b9c8c; --teal2:#36b3a1; --teal-soft:#102a27; --call:#0e5f55;
+ --paper:#07131c; --card:#0e1f2c; --ink:#e6f1f8; --mute:#8aa6b8; --line:#1d3242;
+ --navy:#04222f; --navy3:#4fc9ff; --teal:#2fae63; --teal2:#46c97a; --teal-soft:#0c2a1a; --call:#07547a;
  --lift:none; --lift-2:0 10px 30px rgba(0,0,0,.45);
 }}
 *{box-sizing:border-box;min-width:0}
@@ -196,7 +196,7 @@ textarea::placeholder{color:var(--mute)}
 
 <header class="bar-top">
  <div class="wrap">
-  <img class="mark" src="logo.png" alt="شعار هيأة الضمان الصحي">
+  <img class="mark" src="data:image/png;base64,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" alt="شعار هيأة الضمان الصحي" id="logoimg">
   <div class="title">
    <h1>مساعد الضمان الصحي</h1>
    <p>هيأة الضمان الصحي<span class="chip">تطبيق رسمي</span></p>
@@ -317,7 +317,7 @@ f.addEventListener('submit',e=>{e.preventDefault();const t=q.value.trim();if(t&&
 /* ── الفقاعات ─────────────────────────────── */
 function add(cls,text){
  const d=document.createElement('div');d.className='msg '+cls;
- if(cls==='bot'){const a=document.createElement('img');a.className='av';a.src='logo.png';a.alt='';d.appendChild(a)}
+ if(cls==='bot'){const a=document.createElement('img');a.className='av';a.src=$('logoimg').src;a.alt='';d.appendChild(a)}
  const b=document.createElement('div');b.className='bub';
  const p=document.createElement('div');p.textContent=text;b.appendChild(p);d.appendChild(b);log.appendChild(d);
  d.scrollIntoView({behavior:'smooth',block:'end'});
