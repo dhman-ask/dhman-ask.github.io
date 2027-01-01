@@ -30,6 +30,19 @@
  --navy:#04222f; --navy3:#4fc9ff; --teal:#2fae63; --teal2:#46c97a; --teal-soft:#0c2a1a; --call:#07547a;
  --lift:none; --lift-2:0 10px 30px rgba(0,0,0,.45);
 }}
+html.fs2 body{font-size:19.5px}html.fs3 body{font-size:22px}
+html.fs2 .lede{font-size:18px}html.fs3 .lede{font-size:19.5px}
+.srcs{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
+.src{font-family:var(--ui);font-size:12.5px;border:1px solid var(--teal2);background:var(--teal-soft);color:var(--teal2);border-radius:8px;padding:3px 11px;min-height:32px;display:inline-flex;align-items:center;transition:transform .15s}
+.src:active{transform:scale(.96)}
+.artbox{margin-top:11px;padding:13px 15px;border:1px solid var(--line);border-radius:11px;background:var(--paper);font-size:14.5px;line-height:1.85;white-space:pre-wrap;animation:up .3s cubic-bezier(.2,.8,.2,1)}
+.nextq{margin:-6px 0 22px;display:flex;flex-direction:column;gap:7px;max-width:min(600px,87%);margin-inline-start:45px;animation:up .45s cubic-bezier(.2,.8,.2,1)}
+.nextq>b{font-family:var(--ui);font-size:12.5px;color:var(--mute);font-weight:500}
+.nq{text-align:start;border:1px solid var(--line);background:var(--card);border-radius:11px;padding:10px 14px;font-size:14.5px;color:var(--navy3);min-height:44px;transition:border-color .15s,transform .15s}
+.nq:hover{border-color:var(--navy3)}.nq:active{transform:scale(.99)}
+.cur{display:inline-block;width:2px;height:.95em;background:var(--teal);vertical-align:-1px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+#fsbtn b{font-family:var(--ui);font-size:15px;line-height:1;letter-spacing:-.5px}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.8 var(--txt);overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
@@ -201,6 +214,7 @@ textarea::placeholder{color:var(--mute)}
    <h1>مساعد الضمان الصحي</h1>
    <p>هيأة الضمان الصحي<span class="chip">تطبيق رسمي</span></p>
   </div>
+  <button class="ibtn" id="fsbtn" type="button" aria-label="حجم الخط"><b>Aa</b></button>
   <button class="ibtn" id="vbtn" type="button" aria-label="صوت القارئ" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg></button>
   <button class="ibtn" id="newchat" type="button" aria-label="محادثة جديدة" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
  </div>
@@ -212,7 +226,7 @@ textarea::placeholder{color:var(--mute)}
   <section id="home">
    <div class="ask">
     <h2 class="display">اسأل عن حقك في الضمان الصحي</h2>
-    <p class="lede">إضافة أفراد الأسرة، التسجيل والبطاقة، المراجعات، الإعفاءات، والمبالغ المستحقة. تصلك إجابة واضحة مع رقم المادة من قانون الضمان الصحي رقم 22 لسنة 2020.</p>
+    <p class="lede">إجابة واضحة ومباشرة، مع رقم المادة من قانون الضمان الصحي رقم 22 لسنة 2020.&#x200F;</p>
     <div class="entries">
      <button class="entry entry-call" id="callbtn" type="button">
       <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg></span>
@@ -301,11 +315,11 @@ $('cats').addEventListener('click',e=>{
 qlist.addEventListener('click',e=>{
  if(e.target.closest('[data-close]')){qlist.innerHTML='';return}
  const b=e.target.closest('.q');if(!b)return;
- const x=FAQ[b.dataset.i];startChat();add('me',x.q);botMsg(x.a,'إجابة جاهزة');
+ const x=FAQ[b.dataset.i];startChat();add('me',x.q);hist.push({r:'u',t:x.q},{r:'a',t:x.a});botMsg(x.a,'إجابة جاهزة',undefined,x.q);
 });
 
-function startChat(){if(!home.hidden){home.hidden=true;newchat.hidden=false}}
-newchat.onclick=()=>{stopSpeak();log.innerHTML='';hist=[];home.hidden=false;newchat.hidden=true;qlist.innerHTML='';window.scrollTo({top:0,behavior:'smooth'})};
+function startChat(){if(!home.hidden){home.hidden=true;newchat.hidden=false;if(CALL_OK)$('callmini').hidden=false}}
+newchat.onclick=()=>{stopSpeak();log.innerHTML='';hist=[];home.hidden=false;newchat.hidden=true;qlist.innerHTML='';$('callmini').hidden=true;window.scrollTo({top:0,behavior:'smooth'})};
 $('typebtn').onclick=()=>{q.focus();window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})};
 
 /* ── الكتابة ──────────────────────────────── */
@@ -323,15 +337,68 @@ function add(cls,text){
  d.scrollIntoView({behavior:'smooth',block:'end'});
  return {d,b,p};
 }
-function botMsg(text,tag,o){
- o=o||add('bot','');o.p.textContent=text;
+const artCache={};
+// يفتح نص المادة الرسمي تحت الجواب، ويغلقه بضغطة ثانية
+async function showArticle(n,bub,btn){
+ const cur=bub.querySelector('.artbox[data-n="'+n+'"]');
+ if(cur){cur.remove();btn.textContent='نص المادة '+n;return}
+ btn.textContent='جارٍ الفتح…';
+ let t=artCache[n];
+ if(t===undefined){
+  try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({article:+n})});const j=await r.json();t=j.text||''}
+  catch(e){t=''}
+  artCache[n]=t;
+ }
+ if(!t){btn.textContent='نص المادة '+n;toast('تعذّر فتح نص المادة');return}
+ btn.textContent='إخفاء المادة '+n;
+ const box=document.createElement('div');box.className='artbox';box.dataset.n=n;box.textContent=t+'\u200F';
+ bub.appendChild(box);box.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+// أسئلة متابعة من نفس موضوع السؤال، بلا أي اتصال بالوسيط
+function nextQs(q,ans){
+ if(!q)return;
+ const tq=norm(q),t=norm(q+' '+(ans||''));let best=null,bs=0;
+ for(const x of FAQ){let sc=0;for(const k of x.k)if(t.includes(norm(k)))sc+=k.length>3?2:1;if(sc>bs){bs=sc;best=x}}
+ if(!best||bs<2)return;
+ const seen=hist.filter(h=>h.r==='u').map(h=>norm(h.t));
+ const pool=FAQ.filter(x=>x.c===best.c&&seen.indexOf(norm(x.q))<0&&norm(x.q)!==tq).slice(0,3);
+ if(!pool.length)return;
+ const w=document.createElement('div');w.className='nextq';
+ const h=document.createElement('b');h.textContent='أسئلة لها علاقة';w.appendChild(h);
+ for(const x of pool){
+  const b=document.createElement('button');b.type='button';b.className='nq';b.textContent=x.q;
+  b.onclick=()=>{w.remove();ask(x.q)};
+  w.appendChild(b);
+ }
+ log.appendChild(w);w.scrollIntoView({behavior:'smooth',block:'end'});
+}
+function botMsg(text,tag,o,q){
+ o=o||add('bot','');o.p.textContent=text+'\u200F';
+ const arts=[];
+ (text.match(/المادة\s+\d{1,3}/g)||[]).forEach(x=>{const n=x.replace(/\D+/g,'');if(arts.indexOf(n)<0)arts.push(n)});
+ if(arts.length){
+  const w=document.createElement('div');w.className='srcs';
+  arts.slice(0,3).forEach(n=>{
+   const b=document.createElement('button');b.type='button';b.className='src';b.textContent='نص المادة '+n;
+   b.onclick=()=>showArticle(n,o.b,b);w.appendChild(b);
+  });
+  o.b.appendChild(w);
+ }
  const m=document.createElement('div');m.className='meta';
  if(tag){const t=document.createElement('span');t.className='tag';t.textContent=tag;m.appendChild(t)}
- if('speechSynthesis' in window){const s=document.createElement('button');s.type='button';s.className='act';setPlay(s);s.onclick=()=>toggleSpeak(text,s);m.appendChild(s)}
+ if('speechSynthesis' in window){const sp=document.createElement('button');sp.type='button';sp.className='act';setPlay(sp);sp.onclick=()=>toggleSpeak(text,sp);m.appendChild(sp)}
  const c=document.createElement('button');c.type='button';c.className='act';
  c.innerHTML=svg('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/>')+'نسخ';
  c.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(text).then(()=>toast('تم نسخ الإجابة')).catch(()=>{})};
- m.appendChild(c);o.b.appendChild(m);o.d.scrollIntoView({behavior:'smooth',block:'end'});
+ m.appendChild(c);
+ if(navigator.share){
+  const sh=document.createElement('button');sh.type='button';sh.className='act';
+  sh.innerHTML=svg('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>')+'مشاركة';
+  sh.onclick=()=>{navigator.share({title:'مساعد الضمان الصحي',text:text+'\n\nمن تطبيق مساعد الضمان الصحي: '+location.origin}).catch(()=>{})};
+  m.appendChild(sh);
+ }
+ o.b.appendChild(m);o.d.scrollIntoView({behavior:'smooth',block:'end'});
+ nextQs(q,text);
 }
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),1700)}
 
@@ -377,6 +444,13 @@ function toggleSpeak(text,b){
  curBtn=b;setStop(b);speechSynthesis.speak(u);
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stopSpeak();if(callOn)endCall()}});
+
+/* ── حجم الخط ─────────────────────────────── */
+const FSN=['عادي','كبير','أكبر'];
+let fs=0; try{fs=+(localStorage.getItem('fs')||0)||0}catch(e){}
+function applyFs(){document.documentElement.className=fs?'fs'+(fs+1):''}
+applyFs();
+$('fsbtn').onclick=()=>{fs=(fs+1)%3;applyFs();try{localStorage.setItem('fs',fs)}catch(e){}toast('حجم الخط: '+FSN[fs])};
 
 /* ── البحث المحلي ─────────────────────────── */
 const norm=s=>s.replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/چ/g,'ج').replace(/گ/g,'ك').toLowerCase();
@@ -434,17 +508,35 @@ async function ask(text){
  if(sc){botMsg(sc.t,'');busy=false;upd();return}
  const o=add('bot','');o.p.innerHTML='<span class="dots"><i></i><i></i><i></i></span>';
  let ans=null,err=null;
+ const canStream=!!(window.ReadableStream&&window.TextDecoderStream);
  if(navigator.onLine){
   try{
-   const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q:text,history:hist.slice(-6)})});
-   const j=await r.json();
-   if(j.answer)ans=j.answer;else err=j.error||'failed';
+   const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q:text,history:hist.slice(-6),stream:canStream})});
+   const ct=r.headers.get('content-type')||'';
+   if(r.ok&&ct.indexOf('text/plain')>=0&&r.body){
+    // البث: تظهر الكلمات أولاً بأول بدل انتظار الجواب كاملاً
+    const rd=r.body.pipeThrough(new TextDecoderStream()).getReader();
+    const cur=document.createElement('span');cur.className='cur';
+    let acc='',last=0;o.p.textContent='';o.p.appendChild(cur);
+    for(;;){
+     const x=await rd.read();
+     if(x.done)break;
+     acc+=x.value;o.p.textContent=acc;o.p.appendChild(cur);
+     const now=Date.now();
+     if(now-last>220){last=now;o.d.scrollIntoView({behavior:'smooth',block:'end'})}
+    }
+    cur.remove();
+    if(acc.trim())ans=acc.trim();else err='failed';
+   }else{
+    const j=await r.json();
+    if(j.answer)ans=j.answer;else err=j.error||'failed';
+   }
   }catch(e){err='net'}
  }else err='net';
- if(ans){hist.push({r:'u',t:text},{r:'a',t:ans});botMsg(ans,'',o)}
+ if(ans){hist.push({r:'u',t:text},{r:'a',t:ans});botMsg(ans,'',o,text)}
  else{
   const m=local(text);
-  if(m)botMsg(m.a,err==='limit'?'إجابة جاهزة · المساعد مشغول حالياً':'إجابة جاهزة',o);
+  if(m)botMsg(m.a,err==='limit'?'إجابة جاهزة · المساعد مشغول حالياً':'إجابة جاهزة',o,text);
   else botMsg(errText(err),'',o);
  }
  busy=false;upd();
@@ -492,7 +584,7 @@ function b64(buf){
 }
 
 if(CALL_OK){
- $('callbtn').hidden=false;$('callmini').hidden=false;
+ $('callbtn').hidden=false;$('callmini').hidden=!home.hidden;
  $('callbtn').onclick=startCall;
  $('callmini').onclick=startCall;
  $('callend').onclick=endCall;
@@ -574,7 +666,7 @@ async function handleRec(){
  if(ans){
   if(said){add('me',said);$('callsaid').textContent='«'+said+'»'}else $('callsaid').textContent='';
   hist.push({r:'u',t:said||'سؤال صوتي'},{r:'a',t:ans});
-  botMsg(ans,said?'':'سؤال صوتي');
+  botMsg(ans,said?'':'سؤال صوتي',undefined,said);
   speakThen(ans,bye?endCall:null);
  }else{
   const t=errText(err);$('callsaid').textContent='';
